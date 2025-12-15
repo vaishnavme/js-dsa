@@ -1,3 +1,9 @@
+/**
+ * Promise.all
+ * - Return resolved promise once all promises are resolved.
+ * - return rejection if any of the promise is rejected
+ */
+
 const p1 = new Promise((resolve, reject) => resolve("Started"));
 const p2 = new Promise((resolve, reject) =>
   setTimeout(() => {
