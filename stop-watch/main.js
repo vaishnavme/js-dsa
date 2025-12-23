@@ -5,33 +5,40 @@ Stop watch
 3. reset button, that should reset timer 
 */
 
-const SECONDS = 60;
-const MINUTES = SECONDS * 60;
-const HOURS = MINUTES * 60;
+const MILI_SECOND = 1;
+const SECOND = 1 * 1000;
+const MINUTE = SECOND * 60;
+const HOURS = MINUTE * 60;
 
 const timerContainer = document.getElementById("timer-value");
+const lapsContainer = document.getElementById("laps-container");
+const lapButton = document.getElementById("lap");
 const startButton = document.getElementById("start");
 const resetButton = document.getElementById("reset");
 
 let timer = 0;
-let isStopWatchOn = false;
 let timeInterval;
+let isStopWatchOn = false;
 
-const getStopWatchFormattedTime = (currentTimer) => {
-  const sec = currentTimer % SECONDS;
-  const min = Math.floor((currentTimer % MINUTES) / SECONDS).toFixed(0);
-  const hrs = Math.floor((currentTimer % HOURS) / MINUTES).toFixed(0);
+let laps = [];
 
-  return { hrs, min, sec };
+const getPadValue = (value) => value.toFixed().toString().padStart(2, "0");
+
+const getFormattedTime = (currentTimer) => {
+  const mili = Math.floor((currentTimer % SECOND) / 10);
+  const sec = Math.floor((currentTimer % MINUTE) / SECOND);
+  const min = Math.floor((currentTimer % HOURS) / MINUTE);
+  const hrs = Math.floor(currentTimer / HOURS);
+
+  const timeString = `${getPadValue(hrs)}:${getPadValue(min)}:${getPadValue(
+    sec
+  )}:${getPadValue(mili)}`;
+
+  return timeString;
 };
 
 const updateTimerOnUI = (currentTimer) => {
-  const { hrs, min, sec } = getStopWatchFormattedTime(currentTimer);
-
-  const timerString = `${hrs.toString().padStart(2, "0")}:${min
-    .toString()
-    .padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
-
+  const timerString = getFormattedTime(currentTimer);
   timerContainer.textContent = timerString;
 };
 
@@ -41,25 +48,41 @@ const onStartClick = () => {
     isStopWatchOn = false;
   } else {
     timeInterval = setInterval(() => {
-      timer += 1;
+      timer += 10;
       updateTimerOnUI(timer);
-    }, 1000);
-
+    }, 10);
     isStopWatchOn = true;
   }
 
   startButton.textContent = isStopWatchOn ? "Pause" : "Resume";
 };
+
 const onResetClick = () => {
-  if (isStopWatchOn) {
-    clearInterval(timeInterval);
-    isStopWatchOn = false;
+  if (timeInterval) clearInterval(timeInterval);
+  if (isStopWatchOn) isStopWatchOn = false;
+  if (timer) {
+    timer = 0;
+    updateTimerOnUI(timer);
   }
-  timer = 0;
-  updateTimerOnUI(timer);
+
   startButton.textContent = "Start";
+
+  if (laps.length > 0) {
+    lapsContainer.replaceChildren();
+    laps = [];
+  }
 };
 
+const onLapClick = () => {
+  laps.push(timer);
+
+  const li = document.createElement("li");
+  li.textContent = getFormattedTime(timer);
+
+  lapsContainer.appendChild(li);
+};
+
+lapButton.addEventListener("click", onLapClick);
 startButton.addEventListener("click", onStartClick);
 resetButton.addEventListener("click", onResetClick);
 updateTimerOnUI(timer);
