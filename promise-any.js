@@ -7,7 +7,7 @@
 
 const p1 = new Promise((resolve, reject) =>
   setTimeout(() => {
-    reject("Started");
+    resolve("Started");
   }, 3000)
 );
 const p2 = new Promise((resolve, reject) =>
@@ -28,41 +28,32 @@ const p4 = new Promise((resolve, reject) => {
 
 const promiseList = [p1, p2, p3, p4];
 
-// Promise.any(promiseList).then((res) => console.log(res));
-
-Promise.myAny = function (tasks) {
+Promise.customAny = function (tasks) {
   return new Promise((resolve, reject) => {
-    if (!tasks || typeof tasks[Symbol.iterator] !== "function") {
-      reject(new AggregateError([], "All promises were rejected"));
-      return;
+    if (typeof tasks[Symbol.iterator] !== "function") {
+      return reject("Argument is not iterable!");
     }
 
-    if (tasks.length === 0) {
-      reject(new AggregateError([], "All promises were rejected"));
-      return;
-    }
+    const taskList = Array.from(tasks);
 
-    const rejections = [];
-    const taskSize = Array.from(tasks).length;
     let rejectionCount = 0;
+    let rejectionResults = [];
 
-    Array.from(tasks).forEach((task, index) => {
+    taskList.forEach((task, index) => {
       Promise.resolve(task)
-        .then((res) => {
-          resolve(res);
-        })
+        .then((res) => resolve(res))
         .catch((err) => {
-          rejections[index] = err;
           rejectionCount++;
+          rejectionResults[index] = err;
 
-          if (rejectionCount === taskSize) {
-            reject(rejections);
+          if (rejectionCount === taskList.length) {
+            reject(rejectionResults);
           }
         });
     });
   });
 };
 
-Promise.myAny([])
-  .then((res) => console.log(res))
-  .catch((err) => console.log("Err: ", err));
+Promise.customAny(promiseList)
+  .then((res) => console.log("result: ", res))
+  .catch((err) => console.log("error: ", err));
