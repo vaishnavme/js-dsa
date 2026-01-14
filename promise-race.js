@@ -17,7 +17,7 @@ const p2 = new Promise((resolve, reject) =>
 const p3 = new Promise((resolve, reject) => {
   setTimeout(() => {
     reject("Loading");
-  }, 500);
+  }, 5000);
 });
 const p4 = new Promise((resolve, reject) => {
   setTimeout(() => {
@@ -27,23 +27,22 @@ const p4 = new Promise((resolve, reject) => {
 
 const promiseList = [p1, p2, p3, p4];
 
-// Promise.race([])
-//   .then((res) => console.log("res: ", res))
-//   .catch((err) => console.log("err: ", err));
-
-Promise.myRace = function (tasks) {
+Promise.customRace = function (tasks) {
   return new Promise((resolve, reject) => {
-    if (!tasks || typeof tasks[Symbol.iterator] !== "function") {
-      reject("argument is not iterable");
-      return;
+    if (typeof tasks[Symbol.iterator] !== "function") {
+      return reject("Arguments is not iterable");
     }
 
-    Array.from(tasks).forEach((task) => {
-      Promise.resolve(task).then(resolve).catch(reject);
+    const taskList = Array.from(tasks);
+
+    taskList.forEach((task) => {
+      Promise.resolve(task)
+        .then((res) => resolve(res))
+        .catch((err) => reject(err));
     });
   });
 };
 
-Promise.myRace(promiseList)
-  .then((res) => console.log("res: ", res))
-  .catch((err) => console.log("err: ", err));
+Promise.customRace(promiseList)
+  .then((res) => console.log("result: ", res))
+  .catch((err) => console.log("error: ", err));
