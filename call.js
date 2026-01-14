@@ -8,19 +8,18 @@ function displayName(age, city) {
   console.log("City: ", city);
 }
 
-// displayName.call(person, 25);
-
-Function.prototype.myCall = function (context, ...args) {
+Function.prototype.customCall = function (context, ...args) {
   context = context ?? globalThis;
 
-  const fn = Symbol("fn");
+  const fnSymbol = Symbol("fn");
+  context[fnSymbol] = this;
 
-  context[fn] = this;
+  const result = args ? context[fnSymbol](...args) : context[fnSymbol]();
 
-  const result = context[fn](...args);
-  delete context[fn];
+  delete context[fnSymbol];
 
   return result;
 };
 
-displayName.myCall(person, 25, "Pune");
+displayName.call(person, 24, "Pune");
+displayName.customCall(person, 26, "Mumbai");

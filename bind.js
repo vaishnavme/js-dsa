@@ -9,16 +9,17 @@ function displayName(age, city, state) {
   console.log("State: ", state);
 }
 
-// const show = displayName.bind(person, 25, "Pune");
-// show("MH");
-
-Function.prototype.myBind = function (context, ...args1) {
-  const fn = this;
+Function.prototype.customBind = function (context, ...args) {
+  context = context ?? globalThis;
+  const fnSymbol = Symbol("fn");
+  context[fnSymbol] = this;
   return function (...args2) {
-    return fn.apply(context, [...args1, ...args2]);
+    context[fnSymbol](...args, ...args2);
   };
 };
 
-const show = displayName.myBind(person, 25, "Pune");
+const show = displayName.bind(person, 24, "Pune");
 show("MH");
-show("KT");
+
+const show1 = displayName.customBind(person, 26, "Banglore");
+show1("KA");
