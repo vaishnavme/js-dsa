@@ -1,36 +1,33 @@
-function debounce(callback, delay = 500) {
+function debounce(fn, delay = 500) {
   let timer;
-
   return function (...args) {
+    clearTimeout(timer);
     timer = setTimeout(() => {
-      callback(...args);
+      fn.call(null, ...args);
     }, delay);
   };
 }
 
-/**
- * 
- * Debounce immediately
- * 
- * function debounce(callback, delay = 500, immediatly = false) {
-  let timer;
+/* Debounce immediately */
 
+function debounceCall(fn, delay = 500, immediate = false) {
+  let timer;
   return function (...args) {
-    const callNow = immediatly && !timer;
+    const callNow = immediate && !timer;
     clearTimeout(timer);
 
+    if (callNow) {
+      fn(...args);
+    }
+
     timer = setTimeout(() => {
+      timer = null;
       if (!callNow) {
-        callback(...args);
+        fn(...args);
       }
     }, delay);
-
-    if (callNow) {
-      callback(...args);
-    }
   };
 }
- */
 
 // Test function
 function testFunction(message) {
