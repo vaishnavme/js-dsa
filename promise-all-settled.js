@@ -21,46 +21,44 @@ const p4 = new Promise((resolve, reject) => {
 
 const promiseList = [p1, p2, p3, p4];
 
-// Promise.allSettled([]).then((res) => console.log("res: ", res));
-
-Promise.myAllSettled = function (tasks) {
+Promise.customAllSettled = function (tasks) {
   return new Promise((resolve, reject) => {
-    if (!tasks || typeof tasks[Symbol.iterator] !== "function") {
-      reject("argument is not iterable");
-      return;
+    if (typeof tasks[Symbol.iterator] !== "function") {
+      return reject("Arguments is not iterable!");
     }
 
-    const results = [];
-    const list = Array.from(tasks);
-    const statusFlag = {
+    const status_flags = {
       fulfilled: "fulfilled",
       rejected: "rejected",
     };
 
+    const taskList = Array.from(tasks);
+    const results = [];
+
     let count = 0;
 
-    if (list.length === 0) {
-      resolve(results);
-      return;
+    if (taskList.length === 0) {
+      return resolve(results);
     }
 
-    list.forEach((task, index) => {
+    taskList.forEach((task, index) => {
       Promise.resolve(task)
         .then((res) => {
           results[index] = {
-            status: statusFlag.fulfilled,
             value: res,
+            status: status_flags.fulfilled,
           };
         })
         .catch((err) => {
           results[index] = {
-            status: statusFlag.rejected,
-            reason: err,
+            error: err,
+            status: status_flags.rejected,
           };
         })
         .finally(() => {
           count++;
-          if (count === list.length) {
+
+          if (count === taskList.length) {
             resolve(results);
           }
         });
@@ -68,4 +66,6 @@ Promise.myAllSettled = function (tasks) {
   });
 };
 
-Promise.myAllSettled(promiseList).then((res) => console.log("res: ", res));
+Promise.customAllSettled(promiseList).then((res) =>
+  console.log("result: ", res)
+);
