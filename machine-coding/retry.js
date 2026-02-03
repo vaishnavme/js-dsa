@@ -16,7 +16,7 @@ const wait = async (delay) => {
 
 const retryWithDelay = async (asyncFn, retry = 2, delay = 2000) => {
   try {
-    await asyncFn();
+    return await asyncFn();
   } catch (err) {
     if (retry <= 0) {
       return Promise.reject(new Error(`retries complete: error: ${err}`));

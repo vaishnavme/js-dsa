@@ -14,7 +14,9 @@ function throttle(callbackFn, delay = 500) {
 
     if (remDelay > 0) {
       if (timer) clearTimeout(timer);
-      invoke();
+      timer = setTimeout(() => {
+        invoke();
+      }, remDelay);
     } else {
       invoke();
     }
